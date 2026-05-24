@@ -4,106 +4,74 @@ let matchedCount = 0;
 
 characters.sort(() => Math.random() - 0.5);
 
-const boxes = document.querySelectorAll('.box');
-
 let firstCard = null;
 let secondCard = null;
 let lockBoard = false;
 
-boxes.forEach((box, index) => {
+const cards = document.querySelectorAll('.card');
 
-    box.dataset.char = characters[index];
+cards.forEach((card, index) => {
 
-    box.innerText = '?';
+    card.dataset.char = characters[index];
 
-    box.addEventListener('click', () => {
+    card.querySelector('.back').innerText = characters[index];
 
-        // stop clicking during checking
-        if (lockBoard) {
+    card.addEventListener('click', () => {
+
+        if (lockBoard) return;
+        if (card === firstCard) return;
+        if (card.classList.contains('matched')) return;
+
+        card.classList.add('flip');
+
+        if (!firstCard) {
+            firstCard = card;
             return;
         }
 
-        // prevent clicking same card
-        if (box === firstCard) {
-            return;
-        }
+        secondCard = card;
+        lockBoard = true;
 
-        // prevent clicking matched cards
-        if (box.classList.contains('matched')) {
-            return;
-        }
+        if (firstCard.dataset.char === secondCard.dataset.char) {
 
-        // reveal character
-        box.innerText = box.dataset.char;
+            matchedCount += 2;
 
-        // first card selection
-        if (firstCard === null) {
+            message.innerText = "Good Job ✅";
 
-            firstCard = box;
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
 
-        }
+            if (matchedCount === 8) {
 
-        // second card selection
-        else {
-
-            secondCard = box;
-
-            lockBoard = true;
-
-            // check match
-            if (firstCard.dataset.char === secondCard.dataset.char) {
-
-                matchedCount += 2;
-                if (matchedCount === 8) {
-
-                    setTimeout(() => {
-                        message.innerText = 'Well Done! 🎉';
-                    }, 3000);
-
-                }
-                document.getElementById('message').innerText = 'Good Job ✅';
                 setTimeout(() => {
 
-                    document.getElementById('message').innerText = '';
+                    message.innerText = 'Well Done! 🎉';
 
-                }, 1000);
-
-                firstCard.classList.add('matched');
-                secondCard.classList.add('matched');
-
-                firstCard = null;
-                secondCard = null;
-
-                lockBoard = false;
+                }, 5000);
 
             }
+            reset();
 
-            // wrong match
-            else {
+        } else {
 
-                document.getElementById('message').innerText = 'Try Again ❌';
+            message.innerText = "Try Again ❌";
 
-                setTimeout(() => {
+            setTimeout(() => {
 
-                    document.getElementById('message').innerText = '';
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
 
-                }, 1000);
-                setTimeout(() => {
+                reset();
 
-                    firstCard.innerText = '?';
-                    secondCard.innerText = '?';
-
-                    firstCard = null;
-                    secondCard = null;
-
-                    lockBoard = false;
-
-                }, 1000);
-
-            }
+            }, 1000);
 
         }
 
+        function reset() {
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
     });
 
 });
