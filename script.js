@@ -1,14 +1,47 @@
 const characters = ['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', '⭐'];
+const winScreen = document.getElementById('winScreen');
 const message = document.getElementById('message');
 let matchedCount = 0;
 
 characters.sort(() => Math.random() - 0.5);
 
+let seconds = 0;
+let timerInterval;
+let moves = 0;
+let gameStarted = false;
+
 let firstCard = null;
 let secondCard = null;
 let lockBoard = false;
 
+const timer = document.getElementById('timer');
+timer.innerText = '00:00';
 const cards = document.querySelectorAll('.card');
+const movesText = document.getElementById('moves');
+const matchSound = document.getElementById('matchSound');
+const wrongSound = document.getElementById('wrongSound');
+const restartBtn = document.getElementById('restartBtn');
+const playBtn = document.getElementById('playBtn');
+
+playBtn.addEventListener('click', () => {
+
+    gameStarted = true;
+    timerInterval = setInterval(() => {
+
+        seconds++;
+        const minutes = Math.floor(seconds / 60);
+
+        const remainingSeconds = seconds % 60;
+
+        timer.innerText =
+            `${minutes.toString().padStart(2, '0')}:` +
+            `${remainingSeconds.toString().padStart(2, '0')}`;
+
+    }, 1000);
+
+    playBtn.disabled = true;
+
+});
 
 cards.forEach((card, index) => {
 
@@ -18,6 +51,7 @@ cards.forEach((card, index) => {
 
     card.addEventListener('click', () => {
 
+        if (!gameStarted) return;
         if (lockBoard) return;
         if (card === firstCard) return;
         if (card.classList.contains('matched')) return;
@@ -32,22 +66,28 @@ cards.forEach((card, index) => {
         secondCard = card;
         lockBoard = true;
 
+        moves++;
+
+        movesText.innerText = `Moves: ${moves}`;
+
         if (firstCard.dataset.char === secondCard.dataset.char) {
 
             matchedCount += 2;
 
             message.innerText = "Good Job ✅";
+            matchSound.play();
 
             firstCard.classList.add('matched');
             secondCard.classList.add('matched');
 
             if (matchedCount === 8) {
-
+                clearInterval(timerInterval);
                 setTimeout(() => {
 
-                    message.innerText = 'Well Done! 🎉';
+                    winScreen.classList.remove('hidden');
+                    winScreen.style.display = 'flex';
 
-                }, 5000);
+                }, 500);
 
             }
             reset();
@@ -55,6 +95,7 @@ cards.forEach((card, index) => {
         } else {
 
             message.innerText = "Try Again ❌";
+            wrongSound.play();
 
             setTimeout(() => {
 
@@ -73,5 +114,10 @@ cards.forEach((card, index) => {
             lockBoard = false;
         }
     });
+});
+
+restartBtn.addEventListener('click', () => {
+
+    location.reload();
 
 });
