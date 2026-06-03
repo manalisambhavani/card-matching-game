@@ -70,10 +70,69 @@
         #message {
             margin-top: 20px;
         }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .game-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #winScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            background-color: rgba(0, 0, 0, 0.8);
+
+            justify-content: center;
+            align-items: center;
+
+            color: white;
+            font-size: 40px;
+        }
+
+        .matched {
+            animation: pop 0.5s;
+        }
+
+        @keyframes pop {
+
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+
+        }
     </style>
 </head>
 
 <body>
+    <h2 id="timer">00:00</h2>
+    <h2 id="moves">Moves: 0</h2>
     <div class="board">
 
         <div class="box">
@@ -134,8 +193,18 @@
         </div>
 
     </div>
+    <div id="winScreen" class="hidden">
 
+        <h1>🏆 YOU WON 🏆</h1>
+
+    </div>
     <h2 id="message"></h2>
+    <div class="button-container">
+        <button id="playBtn" class="game-btn">Play</button>
+        <button id="restartBtn" class="game-btn">Restart</button>
+    </div>
+    <audio id="matchSound" src="match.mp3"></audio>
+    <audio id="wrongSound" src="wrong.mp3"></audio>
     <script src="script.js"></script>
 </body>
 
